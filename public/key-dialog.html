@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>YPmind - Gemini API Key 설정</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    }
+    body {
+      background: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 100%);
+      color: #f1f5f9;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+    }
+    .titlebar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .titlebar-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: all 0.15s;
+    }
+    .close-btn:hover {
+      background: #ef4444;
+      color: #ffffff;
+    }
+    .container {
+      flex: 1;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .header-box {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+      box-shadow: 0 8px 24px rgba(59, 130, 246, 0.35);
+      margin-bottom: 14px;
+    }
+    .logo-badge svg {
+      width: 28px;
+      height: 28px;
+      fill: #ffffff;
+    }
+    h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
+    p.subtitle {
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .input-wrapper {
+      position: relative;
+    }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 12px 14px;
+      padding-right: 42px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      color: #ffffff;
+      font-size: 13px;
+      outline: none;
+      transition: all 0.2s;
+    }
+    input:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+    }
+    .toggle-visibility {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #64748b;
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .toggle-visibility:hover {
+      color: #cbd5e1;
+    }
+    .helper-text {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.4;
+    }
+    .link {
+      color: #60a5fa;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .link:hover {
+      text-decoration: underline;
+    }
+    .env-info {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px dashed #334155;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 11px;
+      color: #94a3b8;
+      word-break: break-all;
+      margin-bottom: 18px;
+    }
+    .env-info span {
+      color: #38bdf8;
+      font-weight: 600;
+    }
+    .status-msg {
+      font-size: 12px;
+      min-height: 20px;
+      margin-bottom: 12px;
+      display: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+    }
+    .status-msg.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
+    }
+    .status-msg.success {
+      display: block;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      color: #86efac;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+    button.btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      transform: translateY(-1px);
+    }
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      background: #334155;
+      color: #e2e8f0;
+      flex: 0 0 100px;
+    }
+    .btn-secondary:hover {
+      background: #475569;
+    }
+    .spinner {
+      display: none;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: #ffffff;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="titlebar" data-tauri-drag-region>
+    <div class="titlebar-title" data-tauri-drag-region>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+      </svg>
+      YPmind Desktop
+    </div>
+    <button class="close-btn" id="closeBtn" title="닫기">&times;</button>
+  </div>
+
+  <div class="container">
+    <div>
+      <div class="header-box">
+        <div class="logo-badge">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2a9 9 0 0 0-9 9c0 3.6 2.1 6.7 5.2 8.1.3.1.5-.1.5-.3v-1.4c0-.4-.1-.8-.4-1.1-.3-.3-.4-.7-.4-1.2 0-.8.7-1.5 1.5-1.5h.4c.4 0 .7-.3.7-.7v-.4c0-.4.3-.7.7-.7h1.4c.4 0 .7-.3.7-.7v-.4c0-.4.3-.7.7-.7h.4c.8 0 1.5-.7 1.5-1.5 0-.5-.2-.9-.4-1.2-.3-.3-.4-.7-.4-1.1V6.3c0-.2.2-.4.5-.3A9.01 9.01 0 0 0 12 2z"/>
+          </svg>
+        </div>
+        <h1 id="dialogTitle">Gemini API Key 설정</h1>
+        <p class="subtitle" id="dialogSubtitle">AI 기반 PDF 마인드맵 분석을 위해 API Key가 필요합니다.</p>
+      </div>
+
+      <div class="form-group">
+        <label for="apiKeyInput">Gemini API Key</label>
+        <div class="input-wrapper">
+          <input type="password" id="apiKeyInput" placeholder="AIzaSy..." autocomplete="off" spellcheck="false" autofocus>
+          <button type="button" class="toggle-visibility" id="toggleVisibility" title="키 표시/숨김">
+            <svg id="eyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+        <p class="helper-text">
+          키가 없으신가요? <a class="link" id="getKeyLink">Google AI Studio에서 무료 발급</a>
+        </p>
+      </div>
+
+      <div class="env-info">
+        <div>📁 저장 위치:</div>
+        <div id="envPathDisplay" style="margin-top: 3px; font-family: monospace;">.env</div>
+        <div style="margin-top: 4px; color: #64748b;">* 입력된 키는 프로그램 실행 파일과 동일한 위치의 .env 파일에 안전하게 저장됩니다.</div>
+      </div>
+
+      <div class="status-msg" id="statusMsg"></div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-secondary" id="cancelBtn">취소</button>
+      <button type="button" class="btn btn-primary" id="submitBtn">
+        <span class="spinner" id="spinner"></span>
+        <span id="btnText">확인 및 시작</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const tauriInvoke =
+      window.__TAURI__ && window.__TAURI__.core && typeof window.__TAURI__.core.invoke === 'function'
+        ? window.__TAURI__.core.invoke
+        : null;
+
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get('mode') || 'startup';
+    const envPath = params.get('envPath') || '.env';
+
+    const envPathDisplay = document.getElementById('envPathDisplay');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const closeBtn = document.getElementById('closeBtn');
+    const getKeyLink = document.getElementById('getKeyLink');
+    const statusMsg = document.getElementById('statusMsg');
+    const spinner = document.getElementById('spinner');
+    const btnText = document.getElementById('btnText');
+    const toggleVisibility = document.getElementById('toggleVisibility');
+    const eyeIcon = document.getElementById('eyeIcon');
+    const dialogTitle = document.getElementById('dialogTitle');
+    const dialogSubtitle = document.getElementById('dialogSubtitle');
+
+    envPathDisplay.textContent = envPath;
+
+    if (mode === 'change') {
+      dialogTitle.textContent = 'API Key 변경';
+      dialogSubtitle.textContent = '새로운 Gemini API Key를 입력하여 설정을 갱신합니다.';
+      btnText.textContent = '키 변경 저장';
+    } else if (mode === 'pdf') {
+      dialogTitle.textContent = 'Gemini API Key 입력 필요';
+      dialogSubtitle.textContent = 'PDF 문서를 마크다운(.md)으로 변환하려면 Gemini API Key가 필요합니다.';
+      btnText.textContent = '확인 및 PDF 변환 계속';
+    }
+
+    // Toggle password visibility
+    toggleVisibility.addEventListener('click', () => {
+      if (apiKeyInput.type === 'password') {
+        apiKeyInput.type = 'text';
+        eyeIcon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
+      } else {
+        apiKeyInput.type = 'password';
+        eyeIcon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
+      }
+    });
+
+    // Link click
+    getKeyLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (tauriInvoke) {
+        tauriInvoke('open_external_url', { url: 'https://aistudio.google.com/apikey' });
+      } else if (window.ypmindDesktop) {
+        window.ypmindDesktop.openExternal('https://aistudio.google.com/apikey');
+      }
+    });
+
+    // Close / Cancel
+    const closeDialog = () => {
+      if (tauriInvoke) {
+        tauriInvoke('key_dialog_cancel');
+      } else if (window.ypmindDesktop) {
+        window.ypmindDesktop.cancelKeyDialog();
+      } else {
+        window.close();
+      }
+    };
+    closeBtn.addEventListener('click', closeDialog);
+    cancelBtn.addEventListener('click', closeDialog);
+
+    // Key submit
+    async function doSubmit() {
+      const val = apiKeyInput.value.trim();
+      if (!val) {
+        showStatus('error', 'API Key를 입력해주세요.');
+        apiKeyInput.focus();
+        return;
+      }
+
+      setLoading(true);
+      showStatus('', '');
+
+      try {
+        let res = null;
+        if (tauriInvoke) {
+          res = await tauriInvoke('key_dialog_submit', { key: val });
+        } else if (window.ypmindDesktop) {
+          res = await window.ypmindDesktop.submitApiKey(val);
+        } else {
+          res = { ok: true };
+        }
+
+        if (res && res.ok) {
+          showStatus('success', '✓ 유효한 API Key입니다. 설정을 저장했습니다.');
+        } else {
+          setLoading(false);
+          showStatus('error', (res && res.error) || 'API Key 검증에 실패했습니다.');
+        }
+      } catch (err) {
+        setLoading(false);
+        showStatus('error', (err && err.message) || String(err) || '오류가 발생했습니다.');
+      }
+    }
+
+    submitBtn.addEventListener('click', doSubmit);
+    apiKeyInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        doSubmit();
+      } else if (e.key === 'Escape') {
+        closeDialog();
+      }
+    });
+
+    function showStatus(type, msg) {
+      if (!type) {
+        statusMsg.className = 'status-msg';
+        statusMsg.textContent = '';
+        statusMsg.style.display = 'none';
+        return;
+      }
+      statusMsg.className = 'status-msg ' + type;
+      statusMsg.textContent = msg;
+      statusMsg.style.display = 'block';
+    }
+
+    function setLoading(isLoading) {
+      submitBtn.disabled = isLoading;
+      apiKeyInput.disabled = isLoading;
+      spinner.style.display = isLoading ? 'inline-block' : 'none';
+      const defaultLabel =
+        mode === 'change'
+          ? '키 변경 저장'
+          : mode === 'pdf'
+          ? '확인 및 PDF 변환 계속'
+          : '확인 및 시작';
+      btnText.textContent = isLoading ? '검증 중...' : defaultLabel;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Weekly Flow - Team Task Board</title>
+  <!-- Tailwind CSS (로컬 오프라인 버전) -->
+  <script src="./tailwind-cdn.js"></script>
+
+  <style>
+    body {
+      font-family: var(--font-sans);
+    }
+
+    /* =========================================
+       CSS RESET & VARIABLES (완전 오프라인 환경용)
+       ========================================= */
+    :root {
+      --bg: #f8fafc;
+      --text: #1f2937;
+      --border: #e5e7eb;
+      --card-bg: #ffffff;
+
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --indigo-50: #eef2ff;
+      --indigo-100: #e0e7ff;
+      --indigo-200: #c7d2fe;
+      --indigo-300: #a5b4fc;
+      --indigo-400: #818cf8;
+      --indigo-500: #6366f1;
+      --indigo-600: #4f46e5;
+      --indigo-700: #4338ca;
+      --indigo-900: #312e81;
+      --emerald-50: #ecfdf5;
+      --emerald-100: #d1fae5;
+      --emerald-300: #6ee7b7;
+      --emerald-500: #10b981;
+      --emerald-600: #059669;
+      --red-50: #fef2f2;
+      --red-100: #fee2e2;
+      --red-500: #ef4444;
+      --red-600: #dc2626;
+      --red-700: #b91c1c;
+
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    input,
+    textarea {
+      user-select: text;
+    }
+
+    button {
+      cursor: pointer;
+      outline: none;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+    }
+
+    /* Custom Scrollbar */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 10px;
+      height: 12px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 6px;
+      border: 2px solid #f8fafc;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    textarea::-webkit-scrollbar {
+      display: none;
+    }
+
+    textarea {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* =========================================
+       COMPONENTS
+       ========================================= */
+    /* Header */
+    .app-header {
+      flex: none;
+      padding: 1rem 1.5rem;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(229, 231, 235, 0.8);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 70;
+      position: sticky;
+      top: 0;
+      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    }
+
+    .logo-box {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.4);
+      cursor: pointer;
+      transition: transform 0.2s;
+      color: white;
+    }
+
+    .logo-box:hover {
+      transform: scale(1.05);
+    }
+
+    /* Buttons */
+    .btn-group {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: 0.75rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .btn-outline {
+      background: white;
+      border: 1px solid var(--border);
+      color: var(--gray-700);
+      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-outline:hover {
+      background: var(--gray-50);
+      border-color: var(--gray-300);
+    }
+
+    .btn-outline.success .icon {
+      color: var(--emerald-500);
+      transition: transform 0.2s;
+    }
+
+    .btn-outline.success:hover {
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+      border-color: var(--emerald-200);
+    }
+
+    .btn-outline.success:hover .icon {
+      transform: scale(1.1);
+    }
+
+    .btn-primary {
+      background: var(--indigo-600);
+      color: white;
+      box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);
+    }
+
+    .btn-primary:hover {
+      background: var(--indigo-700);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 8px -2px rgba(79, 70, 229, 0.3);
+    }
+
+    /* Board Container */
+    .app-main {
+      flex: 1;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .scroll-area {
+      flex: 1;
+      overflow: auto;
+      padding-bottom: 1.5rem;
+    }
+
+    .board-table {
+      width: max-content;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    /* Table Headers */
+    .th-corner,
+    .th-member,
+    .th-add {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      box-shadow: 0 4px 20px -10px rgba(0, 0, 0, 0.05);
+      padding: 0;
+      border-bottom: 1px solid var(--border);
+      border-right: 3px solid rgba(199, 210, 254, 0.6);
+    }
+
+    .th-corner {
+      z-index: 60;
+      left: 0;
+      width: 140px;
+      min-width: 140px;
+      max-width: 140px;
+    }
+
+    .th-corner-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: var(--gray-400);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 1rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      gap: 0.5rem;
+    }
+
+    .th-member {
+      width: 240px;
+      min-width: 240px;
+      max-width: 240px;
+      vertical-align: top;
+    }
+
+    .th-add {
+      width: 90px;
+      min-width: 90px;
+      max-width: 90px;
+      vertical-align: middle;
+      border-right: none;
+    }
+
+    .member-header-box {
+      position: relative;
+      padding: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      cursor: grab;
+    }
+
+    .member-input {
+      width: 85%;
+      text-align: center;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--indigo-900);
+      background: transparent;
+      outline: none !important;
+      border: none !important;
+      padding: 2px 4px;
+      box-shadow: none !important;
+    }
+
+    .member-delete-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      padding: 6px;
+      color: var(--gray-300);
+      opacity: 0;
+      transition: all 0.2s;
+      border-radius: 0.5rem;
+    }
+
+    .th-member:hover .member-delete-btn {
+      opacity: 1;
+    }
+
+    .member-delete-btn:hover {
+      color: var(--red-500);
+      background: var(--red-50);
+    }
+
+    .member-drag-over {
+      background: rgba(99, 102, 241, 0.1) !important;
+      border-radius: 0.5rem;
+    }
+
+    .add-member-btn {
+      width: 2.25rem;
+      height: 2.25rem;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0.75rem;
+      background: var(--gray-50);
+      color: var(--gray-400);
+      border: 1px dashed var(--gray-200);
+      transition: all 0.2s;
+    }
+
+    .add-member-btn:hover {
+      background: var(--indigo-50);
+      color: var(--indigo-600);
+      border-color: var(--indigo-200);
+    }
+
+    .add-member-btn:hover .icon {
+      transform: scale(1.1);
+      transition: transform 0.2s;
+    }
+
+    /* Table Body */
+    td {
+      padding: 0;
+      height: 1px;
+    }
+
+    /* 주차 컬럼은 우측 카드들이 위로 덮이지 않도록 z-index 48 유지. */
+    .td-week {
+      position: sticky;
+      left: 0;
+      z-index: 48;
+      border-bottom: 1px solid var(--border);
+      border-right: 3px solid rgba(199, 210, 254, 0.6);
+      background-color: #ffffff;
+      transition: background-color 0.2s;
+      box-shadow: 4px 0 10px -5px rgba(0, 0, 0, 0.02);
+    }
+
+    .td-member {
+      border-bottom: 1px solid var(--border);
+      border-right: 3px solid rgba(199, 210, 254, 0.6);
+      position: relative;
+      vertical-align: top;
+      transition: background-color 0.2s;
+      cursor: pointer;
+    }
+
+    .td-member:hover {
+      background-color: #f8fafc;
+    }
+
+    .td-member.has-selected {
+      z-index: 45 !important;
+    }
+
+    .week-content {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem;
+      position: relative;
+    }
+
+    .week-input {
+      width: 100%;
+      text-align: center;
+      font-weight: 600;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      overflow: hidden;
+      white-space: pre-wrap;
+      line-height: 1.6;
+      font-size: 13px;
+      color: var(--gray-600);
+      transition: color 0.2s;
+    }
+
+    /* Current Week Highlight (안드로이드 렌더링 겹침 착시 방지용 완벽 솔리드 컬러 적용) */
+    .row-current {
+      background-color: #fff1f2;
+    }
+
+    .row-current .td-week {
+      background-color: #fee2e2;
+    }
+
+    .row-current .td-member {
+      background-color: transparent;
+    }
+
+    .row-current .week-input {
+      color: var(--red-700);
+      font-weight: 800;
+    }
+
+    .ping-dot {
+      position: absolute;
+      top: -0.3rem;
+      right: -0.3rem;
+      width: 0.75rem;
+      height: 0.75rem;
+      display: flex;
+      z-index: 10;
+    }
+
+    .ping-bg {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--red-400);
+      opacity: 0.75;
+      animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    .ping-core {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--red-500);
+    }
+
+    @keyframes ping {
+
+      75%,
+      100% {
+        transform: scale(2);
+        opacity: 0;
+      }
+    }
+
+    /* =========================================
+       Z-INDEX & STACKING CONTEXT OPTIMIZATION 
+       ========================================= */
+    .cell-wrapper {
+      height: 100%;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      position: relative;
+      z-index: auto;
+    }
+
+    .task-extending,
+    .task-element,
+    .task-tail-wrapper {
+      position: relative;
+      width: 100%;
+      z-index: auto;
+    }
+
+    .task-line-container {
+      position: absolute;
+      left: 50%;
+      margin-left: -16px;
+      width: 32px;
+      z-index: 10;
+    }
+
+    .selected .task-line-container {
+      z-index: 20 !important;
+    }
+
+    .task-line {
+      position: absolute;
+      left: 50%;
+      margin-left: -1.5px;
+      width: 3px;
+      background-color: var(--indigo-400);
+      transition: background-color 0.3s;
+    }
+
+    .task-line.completed {
+      background-color: var(--emerald-300);
+    }
+
+    .selected .task-line {
+      background-color: var(--red-500) !important;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.8) !important;
+    }
+
+    .arrow-drag {
+      position: absolute;
+      left: 50%;
+      margin-left: -16px;
+      width: 32px;
+      height: 16px;
+      display: flex;
+      justify-content: center;
+      z-index: 25;
+      cursor: ns-resize;
+      touch-action: none;
+      transition: transform 0.2s;
+    }
+
+    .arrow-drag:hover {
+      transform: scale(1.25);
+    }
+
+    .arrow-drag.top {
+      top: 0;
+      align-items: flex-start;
+    }
+
+    .arrow-drag.bottom {
+      bottom: 0;
+      align-items: flex-end;
+    }
+
+    .arrow-up {
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-bottom: 7px solid var(--indigo-400);
+      transition: border-bottom-color 0.3s;
+    }
+
+    .arrow-up.completed {
+      border-bottom-color: var(--emerald-300);
+    }
+
+    .selected .arrow-up {
+      border-bottom-color: var(--red-500) !important;
+    }
+
+    .arrow-down {
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 7px solid var(--indigo-400);
+      transition: border-top-color 0.3s;
+    }
+
+    .arrow-down.completed {
+      border-top-color: var(--emerald-300);
+    }
+
+    .selected .arrow-down {
+      border-top-color: var(--red-500) !important;
+    }
+
+    .task-card {
+      position: relative;
+      z-index: 30 !important;
+      width: 220px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      box-shadow: 0 2px 8px -3px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: all 0.3s;
+      margin: 16px auto;
+    }
+
+    .task-card.selected-card {
+      border-color: var(--red-400) !important;
+      box-shadow: 0 0 0 1px var(--red-400), 0 4px 12px -4px rgba(0, 0, 0, 0.1) !important;
+    }
+
+    .task-card:hover {
+      box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.1);
+      border-color: var(--indigo-100);
+      transform: translateY(-1px);
+    }
+
+    .task-card.completed {
+      background: rgba(249, 250, 251, 0.95);
+      border-color: rgba(209, 250, 229, 0.5);
+    }
+
+    .task-card.dragging {
+      opacity: 0.2;
+      transform: scale(0.95);
+    }
+
+    .drag-handle {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      background: var(--gray-50);
+      border-right: 1px solid var(--border);
+      touch-action: none;
+      z-index: 10;
+      transition: background 0.2s;
+    }
+
+    .drag-handle.completed {
+      background: rgba(243, 244, 246, 0.5);
+      border-color: rgba(229, 231, 235, 0.5);
+    }
+
+    .drag-handle:hover {
+      background: var(--gray-100);
+    }
+
+    .drag-handle .icon {
+      color: var(--gray-300);
+      width: 12px;
+      height: 12px;
+    }
+
+    .task-wrapper:hover .drag-handle .icon {
+      color: var(--gray-500);
+    }
+
+    .task-delete {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 4px;
+      border-radius: 0.5rem;
+      color: var(--gray-300);
+      opacity: 0;
+      transition: all 0.2s;
+      z-index: 20;
+    }
+
+    .task-card:hover .task-delete {
+      opacity: 1;
+    }
+
+    .task-delete:hover {
+      color: var(--red-500);
+      background: var(--red-50);
+    }
+
+    .task-content {
+      padding: 8px 28px 8px 32px;
+      min-height: 2.5rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .task-check {
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: none;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .task-check:hover {
+      background: var(--gray-100);
+    }
+
+    .task-check.completed {
+      position: relative;
+      opacity: 0.8;
+    }
+
+    .task-check.completed::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 2px;
+      right: 2px;
+      height: 1.5px;
+      background-color: var(--gray-400);
+      pointer-events: none;
+    }
+
+    .task-title {
+      width: 100%;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gray-800);
+      line-height: 1.4;
+      padding-top: 2px;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      overflow: hidden;
+    }
+
+    .task-title.completed {
+      color: var(--gray-400);
+      text-decoration: line-through;
+      font-weight: 500;
+    }
+
+    .add-week-btn {
+      width: 100%;
+      padding: 0.625rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.375rem;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gray-400);
+      border: 2px dashed var(--border);
+      border-radius: 0.75rem;
+      transition: all 0.2s;
+    }
+
+    .add-week-btn:hover {
+      background: var(--indigo-50);
+      color: var(--indigo-600);
+      border-color: var(--indigo-300);
+    }
+
+    /* Modals & Overlays */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(17, 24, 39, 0.4);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 1rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      padding: 2rem;
+      min-width: 340px;
+      max-width: 28rem;
+      transform: scale(0.95);
+      transition: transform 0.3s;
+    }
+
+    .modal-overlay.show .modal-content {
+      transform: scale(1);
+    }
+
+    /* SVG Default Config */
+    svg.icon {
+      width: 1rem;
+      height: 1rem;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Tooltip -->
+  <div id="task-tooltip"></div>
+  <div id="arrow-guideline"></div>
+
+  <!-- Message Box -->
+  <div id="message-box" class="modal-overlay">
+    <div class="modal-content">
+      <h3 class="modal-title"
+        style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+        <span
+          style="width: 2rem; height: 2rem; border-radius: 50%; background: var(--indigo-100); color: var(--indigo-600); display: flex; align-items: center; justify-content: center;">i</span>
+        알림
+      </h3>
+      <p id="message-text"
+        style="color: var(--gray-600); margin-bottom: 2rem; white-space: pre-wrap; line-height: 1.6; font-size: 15px;">
+      </p>
+      <div style="display: flex; justify-content: flex-end;">
+        <button onclick="closeMessage()" class="btn btn-primary px-6">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Box -->
+  <div id="confirm-box" class="modal-overlay">
+    <div class="modal-content">
+      <h3 class="modal-title"
+        style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+        <span
+          style="width: 2rem; height: 2rem; border-radius: 50%; background: var(--red-100); color: var(--red-600); display: flex; align-items: center; justify-content: center;">!</span>
+        경고
+      </h3>
+      <p id="confirm-text"
+        style="color: var(--gray-600); margin-bottom: 2rem; white-space: pre-wrap; line-height: 1.6; font-size: 15px;">
+      </p>
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+        <button onclick="closeConfirm()" class="btn btn-outline"
+          style="background: var(--gray-100); border: none;">취소</button>
+        <button id="confirm-ok-btn" onclick="executeConfirm()" class="btn btn-primary"
+          style="background: var(--red-600);">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div style="display: flex; align-items: center; gap: 0.75rem;">
+      <button onclick="handleSaveDefaultFlow()" title="서버에 저장" id="logo-icon-wrapper" class="hover:scale-110 active:scale-95 transition-all text-stone-800 outline-none" style="display:flex;align-items:center;justify-content:center;cursor:pointer; background: transparent; border: none; padding: 0;"><svg class="w-8 h-8" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="8" width="12" height="12" rx="2" /><rect x="30" y="8" width="12" height="12" rx="2" /><rect x="6" y="28" width="12" height="12" rx="2" /><circle cx="36" cy="34" r="6" /><line x1="18" y1="14" x2="26" y2="14" /><polyline points="22,10 26,14 22,18" /><line x1="12" y1="20" x2="12" y2="28" /><polyline points="8,24 12,28 16,24" /><line x1="36" y1="20" x2="36" y2="28" /></svg></button>
+      <div>
+        <h1 style="font-size: 1.25rem; font-weight: 700; line-height: 1; margin-bottom: 0.25rem;">Weekly Flow</h1>
+        <p
+          style="font-size: 11px; font-weight: 500; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.05em;">
+          Team Task Board</p>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <input type="file" id="mergeInput" style="display: none;" accept=".json,.js" multiple
+        onchange="handleMerge(event)">
+      <button onclick="document.getElementById('mergeInput').click()" class="btn btn-outline success"
+        id="btn-merge-wrapper"></button>
+
+      <input type="file" id="fileInput" style="display: none;" accept=".json,.js" onchange="handleImport(event)">
+      <button onclick="document.getElementById('fileInput').click()" class="btn btn-outline"
+        id="btn-import-wrapper"></button>
+
+      <button onclick="handleExport()" class="btn btn-primary" id="btn-save-wrapper"></button>
+    </div>
+  </header>
+
+  <!-- Main Board -->
+  <main class="app-main">
+    <div class="scroll-area" id="main-scroll-area">
+      <table class="board-table" style="margin-bottom: 1.5rem;">
+        <thead id="board-head"></thead>
+        <tbody id="board-body"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Drag Ghost -->
+  <div id="drag-ghost"
+    style="position: fixed; pointer-events: none; z-index: 100; background: white; border: 1px solid var(--indigo-200); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); border-radius: 0.75rem; overflow: hidden; display: none; width: 220px; align-items: center;">
+    <div
+      style="width: 1.5rem; background: rgba(238,242,255,0.8); display: flex; align-items: center; justify-content: center; border-right: 1px solid var(--indigo-100); height: 100%;"
+      id="ghost-drag-wrapper"></div>
+    <div
+      style="padding: 0.5rem 0.75rem; font-size: 13px; font-weight: 700; color: var(--gray-800); white-space: nowrap; overflow: hidden;"
+      id="ghost-title-wrapper"></div>
+  </div>
+
+  <!-- default_flow.json은 서버에서 fetch()로 로드됩니다. (server.js 참고) -->
+
+  <script>
+    // ==========================================
+    // INLINE SVG ICONS
+    // ==========================================
+    const ICONS = {
+      layout: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><line x1="3" x2="21" y1="9" y2="9"/><line x1="9" x2="9" y1="21" y2="9"/>',
+      layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+      upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+      save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>',
+      calendar: '<rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>',
+      users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+      plus: '<line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/>',
+      trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
+      x: '<line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/>',
+      circle: '<circle cx="12" cy="12" r="10"/>',
+      check: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+      grip: '<circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/>'
+    };
+    const getIcon = (name, styleStr = '') => `<svg class="icon" style="${styleStr}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${ICONS[name] || ''}</svg>`;
+
+    // --- Utilities ---
+    const generateId = () => Math.random().toString(36).substr(2, 9);
+    const escapeHtml = (str) => String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const formatDate = (date) => `${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;
+    const getFormattedDateString = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    const toDateObj = (dateStr) => {
+      if (!dateStr) return null;
+      const [y, m, d] = dateStr.split('-');
+      return new Date(y, m - 1, d, 12, 0, 0);
+    };
+
+    const adjustToBusinessDay = (date, isEndDate = false) => {
+      const d = new Date(date);
+      const day = d.getDay();
+      if (day === 0) d.setDate(d.getDate() + (isEndDate ? -2 : 1));
+      else if (day === 6) d.setDate(d.getDate() + (isEndDate ? -1 : 2));
+      return d;
+    };
+
+    const getWeekBoundaryDates = (weekName) => {
+      const match = weekName.match(/\((\d{2})\.(\d{2})\s*~\s*(\d{2})\.(\d{2})\)/);
+      if (!match) return null;
+      const today = new Date();
+      const currentYear = today.getFullYear();
+      let startMonth = parseInt(match[1]) - 1, startDay = parseInt(match[2]);
+      let endMonth = parseInt(match[3]) - 1, endDay = parseInt(match[4]);
+      let startYear = currentYear, endYear = currentYear;
+
+      if (appData && appData.weeks && appData.weeks.length > 0) {
+        const firstMatch = appData.weeks[0].name.match(/\((\d{2})\.(\d{2})\s*~\s*(\d{2})\.(\d{2})\)/);
+        if (firstMatch) {
+          const firstMonth = parseInt(firstMatch[1]) - 1;
+          let trackedYear = currentYear;
+          if (today.getMonth() < 6 && firstMonth >= 10) trackedYear = currentYear - 1;
+
+          let prevMonth = firstMonth;
+          let found = false;
+          for (let i = 0; i < appData.weeks.length; i++) {
+            const wName = appData.weeks[i].name;
+            const wMatch = wName.match(/\((\d{2})\.(\d{2})\s*~\s*(\d{2})\.(\d{2})\)/);
+            if (wMatch) {
+              const sm = parseInt(wMatch[1]) - 1;
+              if (sm < prevMonth && (prevMonth - sm) > 3) trackedYear++;
+              else if (sm > prevMonth && (sm - prevMonth) > 8) trackedYear--;
+
+              if (wName === weekName) {
+                startYear = trackedYear;
+                endYear = trackedYear;
+                if (endMonth < startMonth) endYear = startYear + 1;
+                found = true;
+                break;
+              }
+              prevMonth = sm;
+            }
+          }
+          if (found) {
+            return { start: new Date(startYear, startMonth, startDay, 0, 0, 0), end: new Date(endYear, endMonth, endDay, 23, 59, 59) };
+          }
+        }
+      }
+
+      if (endMonth < startMonth) {
+        endYear = startYear + 1;
+        if (today.getMonth() < 6 && startMonth >= 10) { startYear = currentYear - 1; endYear = currentYear; }
+      }
+      return { start: new Date(startYear, startMonth, startDay, 0, 0, 0), end: new Date(endYear, endMonth, endDay, 23, 59, 59) };
+    };
+
+    const checkIsCurrentWeek = (weekName) => {
+      const bounds = getWeekBoundaryDates(weekName);
+      if (!bounds) return false;
+      const today = new Date();
+
+      const effectiveStart = new Date(bounds.start);
+      effectiveStart.setDate(effectiveStart.getDate() - 2);
+
+      return today >= effectiveStart && today <= bounds.end;
+    };
+
+    const adjustAllTextareas = () => {
+      document.querySelectorAll('textarea').forEach(el => {
+        el.style.height = 'auto';
+        el.style.height = el.scrollHeight + 'px';
+      });
+    };
+
+    // --- State Management ---
+    let appData = null;
+    let dragState = { isDragging: false, task: null, x: 0, y: 0, startX: 0, startY: 0, startTime: 0 };
+    let arrowDragState = { isDragging: false, task: null, type: null };
+    let pointerEvtRefs = { move: null, up: null };
+    let preventCellClick = false;
+    let selectedTaskIds = new Set();
+
+    let draggedMemberIndex = null;
+    window.handleMemberDragStart = (e, index) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || e.target.closest('button')) {
+        e.preventDefault(); return;
+      }
+      draggedMemberIndex = index;
+      e.dataTransfer.effectAllowed = 'move';
+      e.target.style.opacity = '0.5';
+    };
+    window.handleMemberDragOver = (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      return false;
+    };
+    window.handleMemberDragEnter = (e) => {
+      e.preventDefault();
+      const th = e.target.closest('th');
+      if (th && th.classList.contains('th-member')) th.classList.add('member-drag-over');
+    };
+    window.handleMemberDragLeave = (e) => {
+      const th = e.target.closest('th');
+      if (th && th.classList.contains('th-member')) th.classList.remove('member-drag-over');
+    };
+    window.handleMemberDrop = (e, dropIndex) => {
+      e.stopPropagation(); e.preventDefault();
+      const th = e.target.closest('th');
+      if (th && th.classList.contains('th-member')) th.classList.remove('member-drag-over');
+      if (draggedMemberIndex !== null && draggedMemberIndex !== dropIndex) {
+        const draggedMember = appData.members.splice(draggedMemberIndex, 1)[0];
+        appData.members.splice(dropIndex, 0, draggedMember);
+        saveToLocal(); renderBoard();
+      }
+      draggedMemberIndex = null;
+      return false;
+    };
+    window.handleMemberDragEnd = (e) => {
+      e.target.style.opacity = '1';
+      draggedMemberIndex = null;
+      document.querySelectorAll('.member-drag-over').forEach(el => el.classList.remove('member-drag-over'));
+    };
+
+    const fixWeeksOrder = () => {
+      // 주차는 추가된 순서(시간순)를 그대로 유지합니다.
+      // MM.DD 기반 단순 정렬은 연도가 바뀔 때(예: 2026년 1월과 2027년 1월) 순서를 망가뜨릴 수 있으므로 비활성화합니다.
+    };
+
+    const loadData = async () => {
+      let localData = null;
+      let loadedHash = null;
+
+      try {
+        const saved = localStorage.getItem('weekly_flow_default');
+        if (saved) localData = JSON.parse(saved);
+        loadedHash = localStorage.getItem('weekly_flow_hash');
+      } catch (e) {
+        console.warn('로컬 스토리지를 불러올 수 없습니다.', e);
+      }
+
+      if (window.defaultFlowData && window.defaultFlowData.members) {
+        // window.defaultFlowData가 있는 경우 (외부 JS로 주입된 경우)
+        const currentFileHash = JSON.stringify(window.defaultFlowData);
+        if (!localData || loadedHash !== currentFileHash) {
+          appData = JSON.parse(currentFileHash);
+          try {
+            localStorage.setItem('weekly_flow_hash', currentFileHash);
+            localStorage.setItem('weekly_flow_default', currentFileHash);
+          } catch (e) { }
+        } else {
+          appData = localData;
+        }
+        fixWeeksOrder();
+        renderBoard();
+        return;
+      }
+
+      // default_flow.json 파일을 서버에서 fetch해서 초기 데이터로 사용
+      const jsonUrl = window.location.href.split('?')[0].replace(/[^/]+$/, '') + 'default_flow.json';
+      try {
+        const res = await fetch(jsonUrl + '?_t=' + Date.now(), { cache: 'no-store' });
+        if (res.status === 404) {
+          try {
+            localStorage.removeItem('weekly_flow_default');
+            localStorage.removeItem('weekly_flow_hash');
+          } catch (e) { }
+          appData = generateInitialData();
+          fixWeeksOrder();
+          renderBoard();
+          return;
+        }
+        if (!res.ok) throw new Error('서버 오류: ' + res.status);
+        const fileData = await res.json();
+        if (fileData && fileData.members) {
+          const fileHash = JSON.stringify(fileData);
+          if (!localData || loadedHash !== fileHash) {
+            appData = fileData;
+            try {
+              localStorage.setItem('weekly_flow_hash', fileHash);
+              localStorage.setItem('weekly_flow_default', fileHash);
+            } catch (e) { }
+          } else {
+            appData = localData;
+          }
+        } else {
+          appData = generateInitialData();
+        }
+        fixWeeksOrder();
+        renderBoard();
+      } catch (err) {
+        console.warn('default_flow.json 로드 실패:', err);
+        appData = localData ? localData : generateInitialData();
+        fixWeeksOrder();
+        renderBoard();
+      }
+    };
+
+    window.showMessage = (msg) => {
+      document.getElementById('message-text').innerText = msg;
+      const box = document.getElementById('message-box');
+      box.style.display = 'flex';
+      setTimeout(() => { box.classList.add('show'); }, 10);
+    };
+    window.closeMessage = () => {
+      const box = document.getElementById('message-box');
+      box.classList.remove('show');
+      setTimeout(() => { box.style.display = 'none'; }, 300);
+    };
+
+    let confirmCallback = null;
+    window.showConfirm = (msg, callback) => {
+      document.getElementById('confirm-text').innerText = msg;
+      confirmCallback = callback;
+      const box = document.getElementById('confirm-box');
+      box.style.display = 'flex';
+      setTimeout(() => { box.classList.add('show'); }, 10);
+    };
+    window.closeConfirm = () => {
+      const box = document.getElementById('confirm-box');
+      box.classList.remove('show');
+      setTimeout(() => { box.style.display = 'none'; }, 300);
+    };
+
+    window.executeConfirm = () => {
+      if (confirmCallback) confirmCallback();
+      closeConfirm();
+    };
+
+    window.handleContextMenu = (e, taskId) => {
+      e.preventDefault();
+      const task = appData.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      const tooltip = document.getElementById('task-tooltip');
+      const sDate = task.startDate ? task.startDate : '미지정';
+      const eDate = task.endDate ? task.endDate : '미지정';
+      tooltip.innerHTML = `
+        <div style="font-weight: 700; color: #a5b4fc; margin-bottom: 0.5rem; border-bottom: 1px solid rgba(75,85,99,0.5); padding-bottom: 0.25rem; font-size: 13px; max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(task.title || '내용 없음')}</div>
+        <div style="display: flex; flex-direction: column; gap: 0.25rem; font-size: 12px; color: #e5e7eb;">
+           <div style="display: flex; justify-content: space-between; gap: 1rem;"><span style="color: #9ca3af;">시작일:</span> <span style="font-weight: 500;">${sDate}</span></div>
+           <div style="display: flex; justify-content: space-between; gap: 1rem;"><span style="color: #9ca3af;">완료일:</span> <span style="font-weight: 500;">${eDate}</span></div>
+        </div>`;
+      tooltip.style.left = e.clientX + 'px'; tooltip.style.top = e.clientY + 'px';
+      tooltip.style.display = 'block'; setTimeout(() => { tooltip.style.opacity = '1'; }, 10);
+      const hideTooltip = () => {
+        tooltip.style.opacity = '0'; setTimeout(() => tooltip.style.display = 'none', 200);
+        document.removeEventListener('click', hideTooltip);
+        document.removeEventListener('pointerdown', hideTooltip);
+        document.getElementById('main-scroll-area').removeEventListener('scroll', hideTooltip);
+      };
+      setTimeout(() => {
+        document.addEventListener('click', hideTooltip); document.addEventListener('pointerdown', hideTooltip);
+        document.getElementById('main-scroll-area').addEventListener('scroll', hideTooltip);
+      }, 10);
+    };
+
+    window.selectTask = (e, taskId) => {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+
+      const elements = document.querySelectorAll(`.task-element-${taskId}, .task-extending-${taskId}, .task-tail-${taskId}`);
+      const card = document.querySelector(`.task-card-target-${taskId}`);
+
+      if (selectedTaskIds.has(taskId)) {
+        selectedTaskIds.delete(taskId);
+        elements.forEach(el => el.classList.remove('selected'));
+        if (card) card.classList.remove('selected-card');
+      } else {
+        selectedTaskIds.add(taskId);
+        elements.forEach(el => el.classList.add('selected'));
+        if (card) card.classList.add('selected-card');
+      }
+
+      const td = card?.closest('.td-member') || elements[0]?.closest('.td-member');
+      if (td) {
+        const tasksInTd = Array.from(td.querySelectorAll('[data-task-id]')).map(el => el.getAttribute('data-task-id'));
+        const anySelected = tasksInTd.some(id => selectedTaskIds.has(id));
+        td.classList.toggle('has-selected', anySelected);
+      }
+    };
+
+    const saveToLocal = () => {
+      try { localStorage.setItem('weekly_flow_default', JSON.stringify(appData)); } catch (e) { }
+    };
+
+    const getAffectedWeekIds = (task) => {
+      if (!task) return [];
+      const tS = toDateObj(task.startDate); const tE = toDateObj(task.endDate);
+      if (!tS || !tE) return [task.weekId];
+      return appData.weeks.filter(w => {
+        const wB = getWeekBoundaryDates(w.name);
+        return wB && tS <= wB.end && tE >= wB.start;
+      }).map(w => w.id);
+    };
+
+    const generateCellHTML = (member, week, wBounds) => {
+      const tasks = appData.tasks.filter(t => t.memberId === member.id && t.weekId === week.id).sort((a, b) => a.order - b.order);
+      const contTasks = appData.tasks.filter(t => {
+        if (t.memberId !== member.id || t.weekId === week.id || !t.startDate || !t.endDate || !wBounds) return false;
+        const tS = toDateObj(t.startDate), tE = toDateObj(t.endDate);
+        return tS < wBounds.start && tE >= wBounds.start;
+      }).sort((a, b) => a.order - b.order);
+
+      let cellHTML = `<div class="cell-wrapper">`;
+
+      if (contTasks.length > 0) {
+        cellHTML += `<div style="flex-grow: 1; position: relative; width: 100%; min-height: 20px;">`;
+        contTasks.forEach(task => {
+          const isSelected = selectedTaskIds.has(task.id);
+          const endsHere = task.endDate && wBounds ? toDateObj(task.endDate) <= wBounds.end : true;
+          cellHTML += `
+                <div class="task-extending task-extending-${task.id} ${isSelected ? 'selected' : ''}" style="position: absolute; top: 0; bottom: 0; left: 0; right: 0; z-index: auto; pointer-events: none;">
+                  <div class="task-line-container transition-all duration-300" style="top: 0; bottom: 0; pointer-events: none;">
+                      <div class="task-line ${task.completed ? 'completed' : 'active'}" style="top: 0; bottom: ${endsHere ? '7px' : '0'}; pointer-events: auto; cursor: pointer;" onclick="selectTask(event, '${task.id}')"></div>
+                  </div>
+                </div>`;
+        });
+        cellHTML += `</div>`;
+      }
+
+      tasks.forEach(task => {
+        const endsHere = task.endDate && wBounds ? toDateObj(task.endDate) <= wBounds.end : true;
+        const is1WeekTask = task.weekId === week.id && endsHere;
+        const isSelected = selectedTaskIds.has(task.id);
+
+        cellHTML += `
+          <div data-task-id="${task.id}" class="task-element task-element-${task.id} ${isSelected ? 'selected' : ''}" style="position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; z-index: auto;">
+            
+            <div class="task-line-container transition-all duration-300" style="top: 0; bottom: ${is1WeekTask ? '0' : '-16px'}; pointer-events: none;">
+                <div class="arrow-drag top" style="pointer-events: auto;" onpointerdown="startArrowDrag(event, '${task.id}', 'start')">
+                  <div class="arrow-up ${task.completed ? 'completed' : ''}"></div>
+                </div>
+                
+                <div class="task-line ${task.completed ? 'completed' : 'active'}" style="top: 7px; bottom: ${is1WeekTask ? '7px' : '0'}; pointer-events: auto; cursor: pointer;" onclick="selectTask(event, '${task.id}')"></div>
+                
+                ${is1WeekTask ? `
+                <div class="arrow-drag bottom" style="pointer-events: auto;" onpointerdown="startArrowDrag(event, '${task.id}', 'end')">
+                  <div class="arrow-down ${task.completed ? 'completed' : ''}"></div>
+                </div>` : ''}
+            </div>
+
+            <div class="task-card task-card-target-${task.id} ${task.completed ? 'completed' : ''} ${isSelected ? 'selected-card' : ''}" oncontextmenu="handleContextMenu(event, '${task.id}')">
+              <div onpointerdown="startDrag(event, '${task.id}')" class="drag-handle ${task.completed ? 'completed' : ''}">${getIcon('grip')}</div>
+              <button onclick="deleteTask('${task.id}')" class="task-delete">${getIcon('x', 'width: 14px; height: 14px;')}</button>
+              <div class="task-content">
+                <button onclick="toggleCompletion('${task.id}')" class="task-check ${task.completed ? 'completed' : ''}">${task.completed ? getIcon('check', 'color: var(--emerald-500); width: 16px; height: 16px;') : getIcon('circle', 'color: var(--gray-300); width: 16px; height: 16px;')}</button>
+                <textarea oninput="handleInputUpdate(this, 'task', '${task.id}', 'title')" placeholder="업무 입력" rows="1" class="task-title ${task.completed ? 'completed' : ''}">${escapeHtml(task.title)}</textarea>
+              </div>
+            </div>
+          </div>`;
+      });
+
+      const allCellTasks = [...contTasks, ...tasks];
+      if (allCellTasks.length > 0) {
+        cellHTML += `<div style="flex-grow: 1; position: relative; width: 100%; pointer-events: none; min-height: 20px; z-index: auto;">`;
+        allCellTasks.forEach(t => {
+          const endsHere = t.endDate && wBounds ? toDateObj(t.endDate) <= wBounds.end : true;
+          const isSelected = selectedTaskIds.has(t.id);
+          if (t.weekId === week.id && endsHere) return;
+          cellHTML += `
+                <div class="task-tail-wrapper task-tail-${t.id} ${isSelected ? 'selected' : ''}" style="position: absolute; inset: 0; z-index: auto;">
+                    <div class="task-line-container transition-all duration-300" style="top: -16px; bottom: ${endsHere ? '0' : '-16px'}; pointer-events: none;">
+                        <div class="task-line ${t.completed ? 'completed' : 'active'}" style="top: 0; bottom: ${endsHere ? '7px' : '0'}; pointer-events: auto; cursor: pointer;" onclick="selectTask(event, '${t.id}')"></div>
+                        ${endsHere ? `<div class="arrow-drag bottom" style="pointer-events: auto;" onpointerdown="startArrowDrag(event, '${t.id}', 'end')"><div class="arrow-down ${t.completed ? 'completed' : ''}"></div></div>` : ''}
+                    </div>
+                </div>`;
+        });
+        cellHTML += `</div>`;
+      } else {
+        cellHTML += `<div style="flex-grow: 1; pointer-events: none; min-height: 20px;"></div>`;
+      }
+
+      cellHTML += `</div>`; return cellHTML;
+    };
+
+    const generateRowHTML = (week, wIndex) => {
+      const isCurrent = checkIsCurrentWeek(week.name);
+      const wBounds = getWeekBoundaryDates(week.name);
+      let rowHTML = `
+        <td class="td-week">
+           <div class="week-content" style="${isCurrent ? 'padding: 0.5rem;' : 'padding: 0.75rem;'}">
+              <div style="${isCurrent ? 'width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; transition: all 0.3s; border: 2px solid var(--red-500); background-color: white; border-radius: 1rem; box-shadow: 0 1px 2px rgba(0,0,0,0.05); padding: 0.5rem;' : 'width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative;'}">
+                  ${isCurrent ? `<div class="ping-dot"><div class="ping-bg"></div><div class="ping-core"></div></div>` : ''}
+                  
+                  ${wIndex === 0 ? `
+                  <div class="absolute top-1 left-1 z-50 text-gray-400 hover:text-indigo-600 transition-colors" title="시작 주차(날짜) 일괄 변경">
+                      ${getIcon('calendar', 'width: 14px; height: 14px;')}
+                      <input type="date" class="absolute inset-0 opacity-0 cursor-pointer" onchange="handleBaseDateChange(event)">
+                  </div>
+                  ` : ''}
+                  
+                  <textarea oninput="handleInputUpdate(this, 'week', '${week.id}', 'name')" class="week-input" style="${isCurrent ? 'color: var(--red-700); font-weight: 800;' : ''}" rows="2">${escapeHtml(week.name)}</textarea>
+              </div>
+           </div>
+        </td>`;
+      appData.members.forEach((member) => {
+        const hasSelected = appData.tasks.some(t => selectedTaskIds.has(t.id) && t.memberId === member.id && getAffectedWeekIds(t).includes(week.id));
+        rowHTML += `<td onclick="handleCellClick(event, '${member.id}', '${week.id}')" class="td-member" data-droppable="true" data-member-id="${member.id}" data-week-id="${week.id}">`;
+        rowHTML += generateCellHTML(member, week, wBounds);
+        rowHTML += `</td>`;
+      });
+      return rowHTML;
+    };
+
+    const renderWeekRow = (weekId) => {
+      const wIndex = appData.weeks.findIndex(w => w.id === weekId);
+      const week = appData.weeks[wIndex];
+      if (!week) return;
+      const tr = document.getElementById(`row-${weekId}`);
+      if (tr) { tr.innerHTML = generateRowHTML(week, wIndex); }
+      adjustAllTextareas();
+    };
+
+    // ==========================================
+    // 핵심 패치: 첫 주차 날짜 일괄 변경 로직
+    // ==========================================
+    window.handleBaseDateChange = (e) => {
+      const newDateStr = e.target.value;
+      if (!newDateStr) return;
+
+      const newDate = new Date(newDateStr);
+      const day = newDate.getDay();
+      const diffToMon = newDate.getDate() - day + (day === 0 ? -6 : 1);
+      const newStartMon = new Date(newDate.getFullYear(), newDate.getMonth(), diffToMon, 0, 0, 0);
+
+      if (appData.weeks.length === 0) return;
+
+      const oldBounds = getWeekBoundaryDates(appData.weeks[0].name);
+      if (!oldBounds) return;
+
+      const oldStartMon = oldBounds.start;
+      const timeDiffMs = newStartMon.getTime() - oldStartMon.getTime();
+      const daysDiff = Math.round(timeDiffMs / (1000 * 60 * 60 * 24));
+
+      if (daysDiff === 0) {
+        e.target.value = '';
+        return;
+      }
+
+      const isFuture = daysDiff > 0;
+      const weeksDiff = Math.abs(daysDiff / 7);
+      const moveText = isFuture ? `${weeksDiff}주 뒤로` : `${weeksDiff}주 앞으로`;
+
+      showConfirm(`시작 주차를 변경하시겠습니까?\n이후의 모든 주차와 업무 일정이 자동으로 ${moveText} 이동합니다.`, () => {
+
+        // 모든 주차 텍스트 일괄 업데이트
+        appData.weeks.forEach((w, i) => {
+          const mon = new Date(newStartMon);
+          mon.setDate(mon.getDate() + (i * 7));
+          const fri = new Date(mon);
+          fri.setDate(mon.getDate() + 4);
+          w.name = `${mon.getMonth() + 1}월 ${Math.ceil(mon.getDate() / 7)}주차\n(${formatDate(mon)} ~ ${formatDate(fri)})`;
+        });
+
+        // 모든 업무 날짜 일괄 업데이트
+        appData.tasks.forEach(t => {
+          if (t.startDate) {
+            const s = toDateObj(t.startDate);
+            if (s) { s.setDate(s.getDate() + daysDiff); t.startDate = getFormattedDateString(s); }
+          }
+          if (t.endDate) {
+            const ed = toDateObj(t.endDate);
+            if (ed) { ed.setDate(ed.getDate() + daysDiff); t.endDate = getFormattedDateString(ed); }
+          }
+        });
+
+        saveToLocal();
+        renderBoard();
+      });
+      e.target.value = '';
+    };
+
+    window.handleCellClick = (e, memberId, weekId) => {
+      if (preventCellClick) return;
+      if (e.target.closest('.task-card') || e.target.closest('.task-line-container') || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'BUTTON') return;
+      addTask(memberId, weekId);
+    };
+
+    window.handleInputUpdate = (el, type, id, field) => {
+      if (el.tagName === 'TEXTAREA') { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+      if (type === 'member') appData.members.find(m => m.id === id)[field] = el.value;
+      if (type === 'week') appData.weeks.find(w => w.id === id)[field] = el.value;
+      if (type === 'task') appData.tasks.find(t => t.id === id)[field] = el.value;
+      saveToLocal();
+    };
+
+    window.toggleCompletion = (id) => {
+      const task = appData.tasks.find(t => t.id === id);
+      task.completed = !task.completed; saveToLocal();
+      getAffectedWeekIds(task).forEach(wId => renderWeekRow(wId));
+    };
+
+    window.deleteTask = (id) => {
+      selectedTaskIds.delete(id);
+      const task = appData.tasks.find(t => t.id === id);
+      const affectedWeeks = getAffectedWeekIds(task);
+      appData.tasks = appData.tasks.filter(t => t.id !== id);
+      saveToLocal(); affectedWeeks.forEach(wId => renderWeekRow(wId));
+    };
+
+    window.addMember = () => { appData.members.push({ id: generateId(), name: '새 파트' }); saveToLocal(); renderBoard(); };
+    window.deleteMember = (memberId) => {
+      showConfirm('해당 파트를 삭제하시겠습니까?\n파트에 포함된 모든 업무도 삭제됩니다.', () => {
+        appData.members = appData.members.filter(m => m.id !== memberId);
+        appData.tasks = appData.tasks.filter(t => t.memberId !== memberId);
+        saveToLocal(); renderBoard();
+      });
+    };
+
+    window.addWeek = () => {
+      let newName = '';
+      if (appData.weeks.length > 0) {
+        const bounds = getWeekBoundaryDates(appData.weeks[appData.weeks.length - 1].name);
+        if (bounds) {
+          const nextMon = new Date(bounds.start); nextMon.setDate(nextMon.getDate() + 7);
+          const nextFri = new Date(nextMon); nextFri.setDate(nextMon.getDate() + 4);
+          newName = `${nextMon.getMonth() + 1}월 ${Math.ceil(nextMon.getDate() / 7)}주차\n(${formatDate(nextMon)} ~ ${formatDate(nextFri)})`;
+        } else {
+          newName = '새 주차\n(00.00 ~ 00.00)';
+        }
+      } else {
+        const now = new Date(); const diff = now.getDate() - now.getDay() + 1;
+        const mon = new Date(now.setDate(diff));
+        const f = new Date(mon); f.setDate(mon.getDate() + 4);
+        newName = `${mon.getMonth() + 1}월 ${Math.ceil(mon.getDate() / 7)}주차\n(${formatDate(mon)} ~ ${formatDate(f)})`;
+      }
+      appData.weeks.push({ id: generateId(), name: newName });
+      saveToLocal(); renderBoard();
+    };
+
+    window.addTask = (memberId, weekId) => {
+      const cellTasks = appData.tasks.filter(t => t.memberId === memberId && t.weekId === weekId);
+      const nextOrder = cellTasks.length > 0 ? Math.max(...cellTasks.map(t => t.order)) + 1 : 0;
+      let dStart = '', dEnd = '';
+      const wBounds = getWeekBoundaryDates(appData.weeks.find(w => w.id === weekId).name);
+      if (wBounds) {
+        dStart = getFormattedDateString(adjustToBusinessDay(wBounds.start, false));
+        dEnd = getFormattedDateString(adjustToBusinessDay(wBounds.end, true));
+      }
+      appData.tasks.push({ id: generateId(), memberId, weekId, order: nextOrder, title: '', completed: false, startDate: dStart, endDate: dEnd });
+      saveToLocal(); renderWeekRow(weekId);
+    };
+
+    window.startArrowDrag = (e, taskId, type) => {
+      e.preventDefault(); e.stopPropagation();
+      const task = appData.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      if (!selectedTaskIds.has(taskId)) selectTask(null, taskId);
+      arrowDragState = { isDragging: true, task, type, startX: e.clientX, startY: e.clientY, startTime: Date.now() };
+      const guideline = document.getElementById('arrow-guideline');
+      guideline.style.top = e.clientY + 'px'; guideline.style.display = 'block';
+      pointerEvtRefs.move = (ev) => { if (arrowDragState.isDragging) guideline.style.top = ev.clientY + 'px'; };
+      pointerEvtRefs.up = (ev) => endArrowDrag(ev);
+      document.addEventListener('pointermove', pointerEvtRefs.move);
+      document.addEventListener('pointerup', pointerEvtRefs.up);
+    };
+
+    const endArrowDrag = (e) => {
+      if (!arrowDragState.isDragging) return;
+      document.removeEventListener('pointermove', pointerEvtRefs.move);
+      document.removeEventListener('pointerup', pointerEvtRefs.up);
+      preventCellClick = true; setTimeout(() => preventCellClick = false, 100);
+      document.getElementById('arrow-guideline').style.display = 'none';
+      const dragDuration = Date.now() - arrowDragState.startTime;
+      const dragDistance = Math.hypot(e.clientX - arrowDragState.startX, e.clientY - arrowDragState.startY);
+      if (dragDuration < 300 && dragDistance < 10) {
+        selectTask(e, arrowDragState.task.id);
+        arrowDragState = { isDragging: false }; return;
+      }
+      const dropZone = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-week-id]');
+      if (dropZone) {
+        const targetWeekId = dropZone.getAttribute('data-week-id');
+        const targetWeek = appData.weeks.find(w => w.id === targetWeekId);
+        if (targetWeek) {
+          const bounds = getWeekBoundaryDates(targetWeek.name);
+          const task = arrowDragState.task; const oldAffected = getAffectedWeekIds(task);
+
+          const tIdx = appData.weeks.findIndex(w => w.id === task.weekId);
+          const targetIdx = appData.weeks.findIndex(w => w.id === targetWeekId);
+
+          if (arrowDragState.type === 'start') {
+            const newStart = adjustToBusinessDay(bounds.start, false);
+            const endObj = toDateObj(task.endDate);
+            if (endObj && newStart > endObj) {
+              let safetyCount = 0;
+              while (newStart > endObj && safetyCount < 5) {
+                newStart.setFullYear(newStart.getFullYear() - 1);
+                safetyCount++;
+              }
+            }
+            if (endObj && newStart > endObj) { showMessage("시작일이 완료일보다 늦을 수 없습니다."); }
+            else { task.startDate = getFormattedDateString(newStart); if (task.weekId !== targetWeekId) task.weekId = targetWeekId; }
+          } else {
+            const newEnd = adjustToBusinessDay(bounds.end, true);
+            const startObj = toDateObj(task.startDate);
+            if (startObj && newEnd < startObj) {
+              let safetyCount = 0;
+              while (newEnd < startObj && safetyCount < 5) {
+                newEnd.setFullYear(newEnd.getFullYear() + 1);
+                safetyCount++;
+              }
+            }
+            if (startObj && newEnd < startObj) { showMessage("완료일이 시작일보다 빠를 수 없습니다."); }
+            else { task.endDate = getFormattedDateString(newEnd); }
+          }
+          saveToLocal();
+          const newAffected = getAffectedWeekIds(task);
+          Array.from(new Set([...oldAffected, ...newAffected])).forEach(wId => renderWeekRow(wId));
+        }
+      }
+      arrowDragState = { isDragging: false };
+    };
+
+    window.startDrag = (e, id) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'BUTTON') return;
+      e.preventDefault(); e.stopPropagation();
+      const task = appData.tasks.find(t => t.id === id); if (!task) return;
+      dragState = { isDragging: true, task, x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, startTime: Date.now() };
+      const ghost = document.getElementById('drag-ghost');
+      document.getElementById('ghost-title-wrapper').innerText = task.title || '새 업무';
+      ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px';
+      ghost.style.display = 'flex';
+      document.querySelector(`[data-task-id="${id}"] .task-card`)?.classList.add('dragging');
+      pointerEvtRefs.move = (ev) => {
+        if (!dragState.isDragging) return;
+        ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
+      };
+      pointerEvtRefs.up = (ev) => endDrag(ev);
+      document.addEventListener('pointermove', pointerEvtRefs.move);
+      document.addEventListener('pointerup', pointerEvtRefs.up);
+    };
+
+    const endDrag = (e) => {
+      if (!dragState.isDragging) return;
+      document.removeEventListener('pointermove', pointerEvtRefs.move);
+      document.removeEventListener('pointerup', pointerEvtRefs.up);
+      preventCellClick = true; setTimeout(() => preventCellClick = false, 100);
+      document.getElementById('drag-ghost').style.display = 'none';
+      document.querySelectorAll('.task-card.dragging').forEach(el => el.classList.remove('dragging'));
+
+      const dragDuration = Date.now() - dragState.startTime;
+      const dragDistance = Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY);
+      if (dragDuration < 300 && dragDistance < 10) {
+        selectTask(e, dragState.task.id);
+        dragState = { isDragging: false }; return;
+      }
+
+      const elementBelow = document.elementFromPoint(e.clientX, e.clientY);
+      const dropZone = elementBelow?.closest('[data-droppable="true"]');
+
+      if (dropZone) {
+        const task = dragState.task;
+        const oldAffected = getAffectedWeekIds(task);
+        const targetMemberId = dropZone.getAttribute('data-member-id');
+        const targetWeekId = dropZone.getAttribute('data-week-id');
+
+        const targetTaskEl = elementBelow?.closest('.task-card[data-task-id]');
+        const targetTaskId = targetTaskEl?.parentElement?.getAttribute('data-task-id');
+
+        if (task.weekId !== targetWeekId) {
+          const targetWeek = appData.weeks.find(w => w.id === targetWeekId);
+          if (targetWeek) {
+            const bounds = getWeekBoundaryDates(targetWeek.name);
+            if (bounds) {
+              const oldStart = toDateObj(task.startDate); const oldEnd = toDateObj(task.endDate);
+              task.startDate = getFormattedDateString(bounds.start);
+              if (oldStart && oldEnd) task.endDate = getFormattedDateString(new Date(bounds.start.getTime() + Math.max(0, oldEnd - oldStart)));
+              else task.endDate = getFormattedDateString(bounds.end);
+            }
+          }
+        }
+
+        task.memberId = targetMemberId;
+        task.weekId = targetWeekId;
+
+        let cellTasks = appData.tasks.filter(t => t.memberId === targetMemberId && t.weekId === targetWeekId && t.id !== task.id).sort((a, b) => a.order - b.order);
+
+        if (targetTaskId) {
+          const targetIdx = cellTasks.findIndex(t => t.id === targetTaskId);
+          if (targetIdx !== -1) {
+            cellTasks.splice(targetIdx, 0, task);
+          } else {
+            cellTasks.push(task);
+          }
+        } else {
+          cellTasks.push(task);
+        }
+
+        cellTasks.forEach((t, i) => { t.order = i; });
+
+        saveToLocal();
+        const newAffected = getAffectedWeekIds(task);
+        Array.from(new Set([...oldAffected, ...newAffected])).forEach(wId => renderWeekRow(wId));
+      } else {
+        renderWeekRow(dragState.task.weekId);
+      }
+      dragState = { isDragging: false };
+    };
+
+    const renderBoard = () => {
+      if (!appData) return;
+      const thead = document.getElementById('board-head');
+      let theadHTML = `<tr><th class="th-corner"><div class="th-corner-content">${getIcon('calendar')} Schedule</div></th>`;
+      appData.members.forEach((m, index) => {
+        theadHTML += `<th class="th-member" draggable="true" ondragstart="handleMemberDragStart(event, ${index})" ondragover="handleMemberDragOver(event)" ondrop="handleMemberDrop(event, ${index})" ondragenter="handleMemberDragEnter(event)" ondragleave="handleMemberDragLeave(event)" ondragend="handleMemberDragEnd(event)"><div class="member-header-box group">${getIcon('users', 'color: var(--indigo-400)')}<input type="text" value="${escapeHtml(m.name)}" oninput="handleInputUpdate(this, 'member', '${m.id}', 'name')" class="member-input" /><button onclick="deleteMember('${m.id}')" title="파트 삭제" class="member-delete-btn">${getIcon('trash')}</button></div></th>`;
+      });
+      theadHTML += `<th class="th-add"><button onclick="addMember()" title="새 파트 추가" class="add-member-btn group">${getIcon('plus')}</button></th></tr>`;
+      thead.innerHTML = theadHTML;
+      const tbody = document.getElementById('board-body'); let tbodyHTML = '';
+      appData.weeks.forEach((week, index) => {
+        const isCurrent = checkIsCurrentWeek(week.name);
+        tbodyHTML += `<tr id="row-${week.id}" class="group/row ${isCurrent ? 'row-current' : ''}" data-week-id="${week.id}">`;
+        tbodyHTML += generateRowHTML(week, index);
+        tbodyHTML += `</tr>`;
+      });
+      tbodyHTML += `<tr><td class="td-week" style="border-right: none; text-align: center; padding: 1rem;"><button onclick="addWeek()" class="add-week-btn group">${getIcon('plus')} 주차 연장</button></td><td colspan="${appData.members.length + 1}"></td></tr>`;
+      tbody.innerHTML = tbodyHTML;
+      // Removed overwriting of logo-icon-wrapper
+      document.getElementById('btn-merge-wrapper').innerHTML = getIcon('layers') + ' 데이터 합치기';
+      document.getElementById('btn-import-wrapper').innerHTML = getIcon('upload') + ' 불러오기';
+      document.getElementById('btn-save-wrapper').innerHTML = getIcon('save') + ' 진행 상태 저장';
+      document.getElementById('ghost-drag-wrapper').innerHTML = getIcon('grip', 'color: var(--indigo-500);');
+      adjustAllTextareas();
+    };
+
+    const handleMerge = async (e) => {
+      const files = Array.from(e.target.files); if (files.length === 0) return;
+      let mergedMembers = new Map(appData.members.map(m => [m.id, m]));
+      let mergedWeeks = new Map(appData.weeks.map(w => [w.id, w]));
+      let mergedTasks = new Map(appData.tasks.map(t => [t.id, t]));
+      let memberIdMap = new Map();
+      let weekIdMap = new Map();
+      const read = (f) => new Promise((resolve) => {
+        const r = new FileReader(); r.onload = (ev) => {
+          try {
+            let p; if (f.name.endsWith('.js')) p = new Function(`return ${ev.target.result.replace(/^window\.defaultFlowData\s*=\s*/, '').replace(/;$/, '')}`)();
+            else p = JSON.parse(ev.target.result);
+            resolve({ s: true, d: p });
+          } catch (e) { resolve({ s: false }); }
+        }; r.readAsText(f);
+      });
+      for (const f of files) {
+        const res = await read(f);
+        if (res.s && res.d.members) {
+          res.d.members.forEach(m => {
+            const existing = Array.from(mergedMembers.values()).find(mm => mm.name === m.name);
+            if (existing) memberIdMap.set(m.id, existing.id);
+            else mergedMembers.set(m.id, m);
+          });
+          res.d.weeks.forEach(w => {
+            const existing = Array.from(mergedWeeks.values()).find(mw => mw.name === w.name);
+            if (existing) weekIdMap.set(w.id, existing.id);
+            else mergedWeeks.set(w.id, w);
+          });
+          res.d.tasks.forEach(t => {
+            if (memberIdMap.has(t.memberId)) t.memberId = memberIdMap.get(t.memberId);
+            if (weekIdMap.has(t.weekId)) t.weekId = weekIdMap.get(t.weekId);
+            mergedTasks.set(t.id, t);
+          });
+        }
+      }
+      appData.members = Array.from(mergedMembers.values());
+      appData.weeks = Array.from(mergedWeeks.values());
+      appData.tasks = Array.from(mergedTasks.values());
+      fixWeeksOrder();
+      saveToLocal(); renderBoard(); showMessage('데이터 병합 완료');
+      e.target.value = '';
+    };
+
+    const handleImport = (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = (ev) => {
+        try {
+          let p; if (f.name.endsWith('.js')) p = new Function(`return ${ev.target.result.replace(/^window\.defaultFlowData\s*=\s*/, '').replace(/;$/, '')}`)();
+          else p = JSON.parse(ev.target.result);
+          if (p.members) { appData = p; fixWeeksOrder(); saveToLocal(); renderBoard(); showMessage('데이터 불러오기 완료'); }
+        } catch (err) { showMessage('형식 오류'); }
+      }; r.readAsText(f);
+      e.target.value = '';
+    };
+
+    window.handleSaveDefaultFlow = async () => {
+      saveToLocal();
+      const appDataStr = JSON.stringify(appData);
+      try {
+        // 서버에 PUT 요청으로 default_flow.json 저장
+        const res = await fetch('/api/save', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: appDataStr
+        });
+        if (!res.ok) throw new Error('서버 응답 오류: ' + res.status);
+        try { localStorage.setItem('weekly_flow_hash', appDataStr); } catch (e) { }
+        showMessage('✅ 서버에 저장되었습니다.\nRefresh 시 이 내용이 불러와집니다.');
+      } catch (err) {
+        console.error('서버 저장 실패, 파일 다운로드로 폴백:', err);
+        // 서버 저장 실패 시 기존 방식(파일 다운로드)으로 폴백
+        const jsContent = `window.defaultFlowData = ${JSON.stringify(appData, null, 2)};`;
+        const blob = new Blob([jsContent], { type: 'text/javascript;charset=utf-8' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'default_flow.js'; a.click();
+        showMessage('⚠️ 서버 저장 실패\n파일(default_flow.js)로 다운로드했습니다.\n\n오류: ' + err.message);
+      }
+    };
+
+    window.handleExport = () => {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `flow-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+      saveToLocal();
+    };
+
+    const generateInitialData = () => {
+      // 파일이 없을 때는 주차 데이터 없이 완전한 빈 상태로 초기화
+      return { members: [{ id: 'm1', name: '파트 1' }, { id: 'm2', name: '파트 2' }], weeks: [], tasks: [] };
+    };
+
+    const initDragToScroll = () => {
+      const scrollArea = document.getElementById('main-scroll-area');
+      if (!scrollArea) return;
+
+      let isScrollDragging = false;
+      let startX, startY;
+      let scrollLeftPos, scrollTopPos;
+
+      scrollArea.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+
+        if (e.target.closest('.task-card') ||
+          e.target.closest('.task-line-container') ||
+          e.target.closest('.th-member') ||
+          e.target.closest('.th-corner') ||
+          e.target.tagName === 'INPUT' ||
+          e.target.tagName === 'TEXTAREA' ||
+          e.target.closest('button')) {
+          return;
+        }
+
+        isScrollDragging = false;
+        startX = e.pageX;
+        startY = e.pageY;
+        scrollLeftPos = scrollArea.scrollLeft;
+        scrollTopPos = scrollArea.scrollTop;
+
+        const onPointerMove = (ev) => {
+          const walkX = ev.pageX - startX;
+          const walkY = ev.pageY - startY;
+          if ((Math.abs(walkX) > 5 || Math.abs(walkY) > 5) && !isScrollDragging) {
+            isScrollDragging = true;
+            preventCellClick = true;
+            scrollArea.style.cursor = 'grabbing';
+          }
+          if (isScrollDragging) {
+            scrollArea.scrollLeft = scrollLeftPos - walkX;
+            scrollArea.scrollTop = scrollTopPos - walkY;
+          }
+        };
+
+        const onPointerUp = (ev) => {
+          document.removeEventListener('pointermove', onPointerMove);
+          document.removeEventListener('pointerup', onPointerUp);
+          scrollArea.style.cursor = '';
+          if (isScrollDragging) {
+            setTimeout(() => preventCellClick = false, 50);
+          }
+        };
+
+        document.addEventListener('pointermove', onPointerMove);
+        document.addEventListener('pointerup', onPointerUp);
+      });
+    };
+
+    const initApp = async () => {
+      initDragToScroll();
+      await loadData();
+      setTimeout(() => {
+        if (!appData || !Array.isArray(appData.weeks)) return;
+        const currentWeekIndex = appData.weeks.findIndex(w => checkIsCurrentWeek(w.name));
+        if (currentWeekIndex !== -1) {
+          const targetIndex = Math.max(0, currentWeekIndex - 2);
+          const targetWeek = appData.weeks[targetIndex];
+          if (targetWeek) {
+            const targetRow = document.getElementById(`row-${targetWeek.id}`);
+            const scrollArea = document.getElementById('main-scroll-area');
+            const thead = document.getElementById('board-head');
+            if (targetRow && scrollArea) {
+              const headerHeight = thead ? thead.offsetHeight : 0;
+              scrollArea.scrollTo({
+                top: targetRow.offsetTop - headerHeight,
+                behavior: 'smooth'
+              });
+            }
+          }
+        }
+      }, 100);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => setTimeout(adjustAllTextareas, 100)).catch(e => { });
+      } else {
+        setTimeout(adjustAllTextareas, 200);
+      }
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+
+</body>
+
+</html>

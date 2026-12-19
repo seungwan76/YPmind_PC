@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+src-tauri/target/
+src-tauri/gen/
+
+# Keep only release executables tracked (exclude personal data, images, and zip backups)
+release/*
+!release/YPmind.exe
+!release/YPmind_App/
+release/YPmind_App/*
+!release/YPmind_App/YPmind.exe

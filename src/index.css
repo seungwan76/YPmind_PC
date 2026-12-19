@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    margin: 0;
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    background-color: #f3f4f6;
+  }
+}
+
+/* Windows 11 Fluent styled scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Canvas dot grid pattern */
+.bg-canvas-dots {
+  background-color: #fafbfc;
+  background-image: radial-gradient(#d1d5db 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.bg-canvas-grid,
+.bg-theme-fluent-light {
+  background-color: #f8fafc;
+  background-image: 
+    linear-gradient(to right, rgba(203, 213, 225, 0.55) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(203, 213, 225, 0.55) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.bg-theme-dark {
+  background-color: #0b1120;
+  background-image: radial-gradient(rgba(100, 116, 139, 0.48) 1.25px, transparent 1.25px);
+  background-size: 24px 24px;
+}
+
+.bg-theme-high-contrast {
+  background-color: #000000;
+  background-image:
+    linear-gradient(to right, rgba(161, 161, 170, 0.35) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(161, 161, 170, 0.35) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.bg-theme-minimalist {
+  background-color: #fafaf9;
+  background-image: radial-gradient(rgba(168, 162, 158, 0.55) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Smooth drag ghost */
+.node-dragging {
+  opacity: 0.65;
+  transform: scale(0.98);
+}
+
+/* Dedicated print layout: only print the final created Mindmap */
+.print-only-mindmap {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 8mm;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background-color: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print-screen {
+    display: none !important;
+  }
+
+  .print-only-mindmap {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    min-height: 95vh !important;
+    background-color: #ffffff !important;
+    padding: 4mm !important;
+    box-sizing: border-box !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .print-mindmap-header {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    border-bottom: 1.5px solid #cbd5e1 !important;
+    padding-bottom: 6px !important;
+    margin-bottom: 10px !important;
+  }
+
+  .print-mindmap-figure {
+    flex: 1 !important;
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+  }
+
+  .print-mindmap-img {
+    max-width: 100% !important;
+    max-height: 175mm !important;
+    width: 100% !important;
+    height: auto !important;
+    object-fit: contain !important;
+  }
+}

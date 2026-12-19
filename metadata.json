@@ -1,0 +1,6 @@
+{
+  "name": "YPmind - PDF 분석 & 마인드맵 스튜디오",
+  "description": "PDF 문서를 분석하여 체계적인 마인드맵 마크다운을 자동 생성하고 직관적인 계층 노드로 시각화 및 편집/내보내기를 지원하는 윈도우 스타일 마인드맵 애플리케이션",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
