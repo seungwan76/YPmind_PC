@@ -6,6 +6,10 @@ build/
 src-tauri/target/
 src-tauri/gen/
 
+# Exclude default*.json data files from the repository (keep Tauri capability manifest)
+default*.json
+!src-tauri/capabilities/default.json
+
 # Keep only release executables tracked (exclude personal data, images, and zip backups)
 release/*
 !release/YPmind.exe

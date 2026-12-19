@@ -17,10 +17,10 @@ Safely commit and push local changes to `https://github.com/seungwan76/YPmind_PC
    - Run `git remote -v` (confirm `origin` is `https://github.com/seungwan76/YPmind_PC.git`) and `git status`.
    - If there are no changes to commit and local `main` is already up to date with `origin/main`, report that there is nothing to push and stop.
 2. **Safety & secret verification before staging/committing**
-   - Confirm `.gitignore` still excludes `.env`, `.env.local`, `node_modules/`, `dist/`, `build/`, `src-tauri/target/`, `src-tauri/gen/`, and untracked user data/backups under `release/` (keeping only `release/YPmind.exe` and `release/YPmind_App/YPmind.exe` tracked).
+   - Confirm `.gitignore` still excludes `.env`, `.env.local`, `node_modules/`, `dist/`, `build/`, `src-tauri/target/`, `src-tauri/gen/`, `default*.json` (except `src-tauri/capabilities/default.json`), and untracked user data/backups under `release/` (keeping only `release/YPmind.exe` and `release/YPmind_App/YPmind.exe` tracked).
    - Stage changes with `git add -A`.
    - Inspect `git status --short` and verify:
-     - No `.env`, `ypimg/`, `.zip` backup, or personal document is staged.
+     - No `.env`, `ypimg/`, `.zip` backup, personal document, or `default*.json` data file (other than `src-tauri/capabilities/default.json`) is staged.
      - No staged text file contains a hardcoded Google API key (`AIzaSy[0-9A-Za-z_-]{15,}`).
      - No staged file exceeds 100 MB (GitHub limit).
 3. **Commit**
